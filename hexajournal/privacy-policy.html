@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy &amp; Disclaimer — HexaJournal: I Ching Oracle</title>
+  <style>
+    :root {
+      --canvas: #F6F2E9;
+      --surface: #FFFDF9;
+      --ink-primary: #1E1E1C;
+      --ink-secondary: #5C5A52;
+      --accent: #B67B34;
+      --outline: #E0D8C5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px 64px;
+      background: var(--canvas);
+      color: var(--ink-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      border-radius: 18px;
+      padding: 36px 28px;
+    }
+    h1 {
+      font-family: Georgia, "Newsreader", serif;
+      font-size: 1.9rem;
+      font-weight: 500;
+      margin: 0 0 8px;
+    }
+    .meta {
+      color: var(--ink-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 28px;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 28px 0 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--outline);
+    }
+    p, li { color: var(--ink-primary); font-size: 0.96rem; }
+    a { color: var(--accent); text-decoration: underline; }
+    ul { padding-left: 20px; }
+    .disclaimer-box {
+      background: var(--canvas);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin: 20px 0;
+    }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--outline);
+      color: var(--ink-secondary);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy Policy &amp; Disclaimer</h1>
+    <div class="meta">
+      <strong>HexaJournal: I Ching Oracle</strong> (<code>com.nightnav.iching_oracle</code>) &middot;
+      Studio: Night Nav Signals &middot; Last Updated: December 4, 2026
+    </div>
+
+    <div class="disclaimer-box">
+      <strong>Important Disclaimer:</strong> HexaJournal: I Ching Oracle is designed solely for
+      <strong>personal self-reflection, philosophical contemplation, and entertainment</strong>.
+      Hexagram readings and AI-generated insights do <strong>not</strong> constitute medical,
+      mental health, legal, financial, or other professional advice. Always exercise your own
+      judgment and consult qualified professionals for important life decisions.
+    </div>
+
+    <h2>1. Information We Collect and How It Is Used</h2>
+    <p>We follow data minimization principles and collect only what is necessary to operate the app:</p>
+    <ul>
+      <li>
+        <strong>Anonymous Account Identifier (Firebase Authentication):</strong> When you open
+        the app, we create an anonymous user ID (<code>uid</code>) so your journal entries,
+        Oracle Credits balance, and Pro subscription status remain tied to your installation.
+        We do not require your name, email address, or phone number to use the app.
+      </li>
+      <li>
+        <strong>Journal Entries &amp; Questions (Cloud Firestore):</strong> Your decision questions,
+        cast hexagrams, AI insights, personal decision notes, and outcome reflections are stored
+        under your anonymous user ID in Google Cloud Firestore. Your private notes and reflections
+        are never included in exported share cards.
+      </li>
+      <li>
+        <strong>AI Interpretation Processing (Google Gemini API):</strong> When you unlock an AI
+        Decision Insight, your question text, selected category, and deterministic hexagram result
+        are sent securely via Firebase Cloud Functions to Google Gemini 2.5 Flash solely to generate
+        your structured reflection. Please avoid entering sensitive personally identifiable
+        information (such as government IDs, passwords, or medical records) in your questions.
+      </li>
+      <li>
+        <strong>Physical Coin Photos (Ephemeral Processing):</strong> When you use the camera to
+        scan physical coins, a compressed JPEG image is transmitted over HTTPS to our Cloud Function
+        and Google Gemini Vision solely to detect coin positions and heads/tails sides. Coin photos
+        are processed in memory and are <strong>never saved</strong> to Cloud Storage or Firestore.
+      </li>
+      <li>
+        <strong>In-App Purchases &amp; Subscriptions (Google Play &amp; RevenueCat):</strong>
+        Purchases of Oracle Credits and Pro subscriptions are processed by Google Play Billing and
+        verified via RevenueCat using your anonymous user ID. We do not collect or store payment
+        card details.
+      </li>
+      <li>
+        <strong>Advertising (Google AdMob):</strong> For non-Pro users who choose to watch optional
+        rewarded video ads, Google AdMob may collect device and advertising identifiers to serve
+        ads and prevent fraud. Pro subscribers experience the app permanently ad-free.
+      </li>
+      <li>
+        <strong>Security &amp; Abuse Prevention (Firebase App Check):</strong> We use Google Play
+        Integrity via Firebase App Check to verify that backend requests originate from authentic
+        installations of the app.
+      </li>
+    </ul>
+
+    <h2>2. Data Security &amp; Retention</h2>
+    <p>
+      All network communications are encrypted in transit via HTTPS/TLS. Cloud Firestore access is
+      restricted by strict security rules so each user can only read their own journal entries and
+      cannot tamper with account entitlements. Your journal data is retained as long as your
+      anonymous account remains active or until you request deletion.
+    </p>
+
+    <h2>3. Data Sharing</h2>
+    <p>
+      We do not sell your personal data. Data is shared only with infrastructure and service
+      providers strictly required to deliver app functionality: Google Firebase (Authentication,
+      Firestore, Cloud Functions, App Check), Google Gemini API, Google AdMob (non-Pro rewarded
+      ads), and RevenueCat / Google Play (in-app purchases).
+    </p>
+
+    <h2>4. Your Rights &amp; Data Deletion</h2>
+    <p>
+      You may request deletion of your anonymous account and all associated Cloud Firestore
+      readings at any time by contacting us at the email address below with your support inquiry.
+      You may also revoke notification or camera permissions at any time in your Android device
+      settings, and manage or cancel Pro subscriptions anytime in Google Play.
+    </p>
+
+    <h2>5. Children&rsquo;s Privacy</h2>
+    <p>
+      HexaJournal is not directed to children under the age of 13 (or the applicable age of digital
+      consent in your jurisdiction), and we do not knowingly collect data from children.
+    </p>
+
+    <h2>6. Contact Us</h2>
+    <p>
+      If you have questions about this Privacy Policy, our Disclaimer, or data deletion requests,
+      please contact <strong>Night Nav Signals</strong> at:
+      <a href="mailto:nightnavsignals@gmail.com?subject=%5BHexaJournal%5D%20Support%20%2F%20Data%20Request">nightnavsignals@gmail.com</a>.
+      For data deletion requests, please include your Anonymous Account ID (found in the app under
+      <em>Privacy &amp; Disclaimer</em>).
+    </p>
+
+    <footer>
+      &copy; 2026 Night Nav Signals. All rights reserved.
+    </footer>
+  </main>
+</body>
+</html>
