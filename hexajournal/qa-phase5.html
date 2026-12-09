@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>HexaJournal — Phase 5 實機驗收檢核表</title>
+  <style>
+    :root {
+      --bg: #FBF9F5;
+      --surface: #FFFFFF;
+      --surface-alt: #F4EFE6;
+      --border: #E5DDD0;
+      --ink: #1C1B1A;
+      --muted: #6E6A63;
+      --accent: #9E4A36;
+      --pass: #1F7A52;
+      --pass-bg: #E7F5EE;
+      --fail: #C0392B;
+      --fail-bg: #FDECEB;
+      --skip: #9A6700;
+      --skip-bg: #FEF5E0;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(28, 27, 26, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: 96px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(251, 249, 245, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .stat-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      color: var(--ink);
+    }
+    .stat-pill.pass { background: var(--pass-bg); color: var(--pass); }
+    .stat-pill.fail { background: var(--fail-bg); color: var(--fail); }
+    .stat-pill.skip { background: var(--skip-bg); color: var(--skip); }
+
+    .progress-track {
+      margin-top: 10px;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--pass);
+      transition: width 0.2s ease;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 20px auto 0;
+      padding: 0 20px;
+    }
+
+    .meta-card, .block-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .meta-card {
+      padding: 18px 20px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    input[type="text"]:focus, textarea:focus {
+      outline: 2px solid rgba(158, 74, 54, 0.25);
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .block-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 14px 20px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .block-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .item-row {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s ease;
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-row.status-pass { background: rgba(231, 245, 238, 0.35); }
+    .item-row.status-fail { background: rgba(253, 236, 235, 0.45); }
+    .item-row.status-skip { background: rgba(254, 245, 224, 0.35); }
+
+    .item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .item-info {
+      flex: 1 1 360px;
+    }
+
+    .item-id {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-right: 6px;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .item-desc {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .status-group {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .status-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .status-btn.active-pass { background: var(--pass); border-color: var(--pass); color: #fff; }
+    .status-btn.active-fail { background: var(--fail); border-color: var(--fail); color: #fff; }
+    .status-btn.active-skip { background: var(--skip); border-color: var(--skip); color: #fff; }
+
+    .note-wrap {
+      margin-top: 10px;
+    }
+
+    .note-input.fail-highlight {
+      border-color: var(--fail);
+      background: #fff;
+    }
+
+    .action-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 20px;
+      z-index: 25;
+    }
+
+    .action-bar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--fail);
+      border: 1px solid rgba(192, 57, 43, 0.35);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 76px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 40;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hint-box {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <h1>HexaJournal — Phase 5 實機驗收檢核表</h1>
+        <div class="stats" id="statsBar"></div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="meta-card">
+      <strong>測試環境資訊</strong>
+      <div class="meta-grid">
+        <div>
+          <label class="field-label" for="metaDevice">手機型號</label>
+          <input type="text" id="metaDevice" placeholder="例如：Pixel 8 / Samsung S24" />
+        </div>
+        <div>
+          <label class="field-label" for="metaOs">Android 版本</label>
+          <input type="text" id="metaOs" placeholder="例如：Android 15" />
+        </div>
+        <div>
+          <label class="field-label" for="metaVersion">App 版本</label>
+          <input type="text" id="metaVersion" value="1.0.0 (2)" />
+        </div>
+        <div>
+          <label class="field-label" for="metaTester">測試帳號</label>
+          <input type="text" id="metaTester" placeholder="License Tester Email" />
+        </div>
+      </div>
+      <div style="margin-top: 12px;">
+        <label class="field-label" for="metaSummary">總體備註 / 額外觀察</label>
+        <textarea id="metaSummary" rows="2" placeholder="任何整體體驗、效能、文案或 UI 細節建議..."></textarea>
+      </div>
+      <div class="hint-box">
+        系統會自動暫存進度於本機瀏覽器。填寫完成後請按下方 <strong>「複製 Markdown 摘要」</strong> 直接貼回對話給我，或按 <strong>「下載結果 JSON」</strong> 保存紀錄。
+      </div>
+    </section>
+
+    <div id="blocksRoot"></div>
+  </main>
+
+  <footer class="action-bar">
+    <div class="action-bar-inner">
+      <div class="action-group">
+        <button class="btn btn-primary" id="btnCopyMd">複製 Markdown 摘要</button>
+        <button class="btn btn-secondary" id="btnDownloadJson">下載結果 JSON</button>
+        <label class="btn btn-secondary" style="display:inline-flex;align-items:center;">
+          匯入 JSON
+          <input type="file" id="fileImport" accept="application/json" style="display:none;" />
+        </label>
+      </div>
+      <button class="btn btn-danger" id="btnReset">全部重設</button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'hexajournal_phase5_checklist_v1';
+
+    const BLOCKS = [
+      {
+        id: 'block1',
+        title: '區塊 1：安裝、首次啟動、登入與法務入口',
+        items: [
+          {
+            id: '1.1',
+            title: '安裝與啟動',
+            desc: '從 Internal Testing 連結安裝，App 名稱顯示 HexaJournal，啟動無閃退、無白屏卡死。'
+          },
+          {
+            id: '1.2',
+            title: '匿名登入與預設主題',
+            desc: '首次進入自動完成 Anonymous Auth，預設為 WarmPaper（淺色主題）。'
+          },
+          {
+            id: '1.3',
+            title: 'HomeShell 法務彈窗（Oracle & Journal 雙分頁）',
+            desc: '左上角點擊法務入口按鈕（不與右上主題按鈕重疊），開啟 LegalDisclaimerSheet。'
+          },
+          {
+            id: '1.4',
+            title: '法務內容驗證',
+            desc: '彈窗內可見免責聲明、隱私政策說明、可複製的隱私政策 URL 與可複製的 Account ID（非空值），且全文無 MidnightOracle 字樣。'
+          }
+        ]
+      },
+      {
+        id: 'block2',
+        title: '區塊 2：相機權限、硬幣辨識、生命週期與降級',
+        items: [
+          {
+            id: '2.1',
+            title: '首次相機權限',
+            desc: '進入起卦頁首次跳出 Android 相機權限對話框 ➔ 允許後相機預覽畫面正常顯示（無黑屏）。'
+          },
+          {
+            id: '2.2',
+            title: '實體硬幣辨識（recognizeCoins）',
+            desc: '3 枚硬幣置於純色桌面拍照，能正確辨識正反面並順利推進爻位（無 unauthenticated / INTERNAL / 404）。'
+          },
+          {
+            id: '2.3',
+            title: '切背景再回前景（生命週期）',
+            desc: '在相機預覽狀態按 Home 切到背景（或開啟多工 / 鎖屏）➔ 相機確實釋放；切回 App 後預覽自動恢復正常。'
+          },
+          {
+            id: '2.4',
+            title: '模式切換恢復',
+            desc: '在相機模式與 Manual / Simulate 模式間來回切換（含在 Manual 切背景後再切回 Camera），預覽皆正常恢復不卡死。'
+          },
+          {
+            id: '2.5',
+            title: '拒權降級體驗（選測）',
+            desc: '拒絕相機權限時顯示友善提示，仍可使用 Manual / Simulate 完成起卦。'
+          }
+        ]
+      },
+      {
+        id: 'block3',
+        title: '區塊 3：六爻起卦、獎勵影片 SSV 與 AI 深度解析',
+        items: [
+          {
+            id: '3.1',
+            title: '完成六爻起卦',
+            desc: '輸入問題並完成 6 爻（混合拍照或手動皆可），正確算出本卦 / 變卦並顯示免費基礎卦象結果。'
+          },
+          {
+            id: '3.2',
+            title: '獎勵影片 + AdMob SSV 解鎖',
+            desc: '免費身分看完 Rewarded Ad 後，Firestore 自動收到 SSV 並將紀錄解鎖（若遇 No-Fill 應顯示導向商店按鈕，且絕不免費放行）。'
+          },
+          {
+            id: '3.3',
+            title: 'AI 深度解析產出（generateDeepReading）',
+            desc: '解鎖後成功產出完整結構化 AI 解析；若遇尖峰 503 應自動走備援模型或顯示繁忙重試提示，重試不重複扣權。'
+          },
+          {
+            id: '3.4',
+            title: '掃描額度上限與重置（選測）',
+            desc: '非 Pro 帳號累積未轉換掃描達上限時，觸發看廣告或扣點重置額度後可繼續掃描。'
+          }
+        ]
+      },
+      {
+        id: 'block4',
+        title: '區塊 4：決策筆記、回顧通知、分享卡與 Journal',
+        items: [
+          {
+            id: '4.1',
+            title: '決策筆記儲存與長度限制',
+            desc: '輸入決策筆記並儲存，重開紀錄仍保留；確認輸入框上限為 2000 字。'
+          },
+          {
+            id: '4.2',
+            title: '結果反思（Outcome Reflection）',
+            desc: '填寫結果反思並儲存，重開仍保留（同樣上限 2000 字）。'
+          },
+          {
+            id: '4.3',
+            title: '回顧提醒通知',
+            desc: '設定回顧提醒時間並允許通知權限，排程成功且到期能收到系統通知（點擊可回到 App）。'
+          },
+          {
+            id: '4.4',
+            title: '分享卡產出',
+            desc: '點擊分享能正常產生卦象分享卡片並呼叫 Android 系統分享面板。'
+          },
+          {
+            id: '4.5',
+            title: 'Journal 歷史紀錄',
+            desc: '切換至 Journal 分頁，可看到所有已建立占卜紀錄，點入詳情頁資料（本卦 / 變卦 / AI 解析 / 筆記）一致無遺漏。'
+          }
+        ]
+      },
+      {
+        id: 'block5',
+        title: '區塊 5：商店付費牆與點數包（Credits）',
+        items: [
+          {
+            id: '5.1',
+            title: '商店載入與價格顯示',
+            desc: '開啟 StorePaywallScreen，credits_5 / credits_20 / pro_monthly / pro_annual 皆正確顯示當地幣別與價格，底部有法務入口。'
+          },
+          {
+            id: '5.2',
+            title: '購買中途取消',
+            desc: '點選點數包開啟 Google Play 結帳面板後按返回取消 ➔ 回到商店頁不閃退、點數不增加。'
+          },
+          {
+            id: '5.3',
+            title: '購買點數包成功',
+            desc: '以測試卡完成購買 credits_5（或 credits_20）➔ 透過 RevenueCat Webhook 同步後，畫面即時增加對應點數（+5 / +20）。'
+          },
+          {
+            id: '5.4',
+            title: '扣點解鎖占卜（unlockReadingWithCredit）',
+            desc: '新起一卦（鎖定狀態）➔ 選擇使用 1 點數解鎖 ➔ 點數正確扣 1、紀錄解鎖並成功產出 AI 深度解析。'
+          }
+        ]
+      },
+      {
+        id: 'block6',
+        title: '區塊 6：Pro 訂閱、3 天免費試用與主題切換',
+        items: [
+          {
+            id: '6.1',
+            title: '試用徽章一致性（新戶）',
+            desc: '未曾試用過年訂時，pro_annual 顯示 3-Day Free Trial 徽章且與 Play 結帳面板一致；pro_monthly 與點數包不顯示試用徽章。'
+          },
+          {
+            id: '6.2',
+            title: '訂閱 Pro 成功',
+            desc: '以測試卡完成 pro_annual（或 pro_monthly）訂閱 ➔ App 即時變為 Pro 狀態，商店頁顯示 Pro 管理提示。'
+          },
+          {
+            id: '6.3',
+            title: 'Pro 無廣告與直接解鎖',
+            desc: 'Pro 狀態下起新卦可直接解鎖並產出 AI 深度解析，不跳廣告、不扣點數。'
+          },
+          {
+            id: '6.4',
+            title: 'Pro 主題切換',
+            desc: '右上角 ProThemeSwitcher 可自由切換 WarmPaper / MidnightOracle / Auto Night，全頁色彩對比正常，重開保留設定。'
+          }
+        ]
+      },
+      {
+        id: 'block7',
+        title: '區塊 7：訂閱生命週期、退款撤銷與跨裝置 Restore',
+        items: [
+          {
+            id: '7.1',
+            title: '訂閱取消與到期降級',
+            desc: '在 Play 商店取消測試訂閱，待測試週期結束（約 5 分鐘）➔ is_pro 自動降回免費版，且 pro_annual 不再顯示 3-Day Free Trial。'
+          },
+          {
+            id: '7.2',
+            title: '退款撤銷權益（選測）',
+            desc: '於 Play Console 訂單管理執行測試訂單退款 ➔ 確認對應點數或 Pro 權益被正確撤銷。'
+          },
+          {
+            id: '7.3',
+            title: '清除資料 / 重裝 + Restore Purchases',
+            desc: '清除 App 資料或重新安裝後，使用同一 Google Play 帳號點擊 Restore Purchases，確認有效 Pro 訂閱可成功恢復。'
+          }
+        ]
+      }
+    ];
+
+    function defaultState() {
+      return {
+        meta: {
+          device: '',
+          os: '',
+          version: '1.0.0 (2)',
+          tester: '',
+          summary: ''
+        },
+        items: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          meta: { ...defaultState().meta, ...(parsed.meta || {}) },
+          items: parsed.items || {}
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateStats();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function getAllItemDefs() {
+      return BLOCKS.flatMap(b => b.items.map(it => ({ ...it, blockTitle: b.title })));
+    }
+
+    function updateStats() {
+      const all = getAllItemDefs();
+      let pass = 0, fail = 0, skip = 0, pending = 0;
+      for (const it of all) {
+        const s = state.items[it.id]?.status || 'pending';
+        if (s === 'pass') pass++;
+        else if (s === 'fail') fail++;
+        else if (s === 'skip') skip++;
+        else pending++;
+      }
+      const done = pass + fail + skip;
+      const pct = Math.round((done / all.length) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('statsBar').innerHTML = `
+        <span class="stat-pill">進度 ${done}/${all.length} (${pct}%)</span>
+        <span class="stat-pill pass">通過 ${pass}</span>
+        <span class="stat-pill fail">異常 ${fail}</span>
+        <span class="stat-pill skip">跳過 ${skip}</span>
+      `;
+    }
+
+    function setItemStatus(itemId, status) {
+      const cur = state.items[itemId] || { status: 'pending', note: '' };
+      cur.status = cur.status === status ? 'pending' : status;
+      state.items[itemId] = cur;
+      saveState();
+      renderBlocks();
+    }
+
+    function setItemNote(itemId, note) {
+      const cur = state.items[itemId] || { status: 'pending', note: '' };
+      cur.note = note;
+      state.items[itemId] = cur;
+      saveState();
+    }
+
+    function markBlockPass(blockId) {
+      const block = BLOCKS.find(b => b.id === blockId);
+      if (!block) return;
+      for (const it of block.items) {
+        const cur = state.items[it.id] || { status: 'pending', note: '' };
+        cur.status = 'pass';
+        state.items[it.id] = cur;
+      }
+      saveState();
+      renderBlocks();
+      showToast(`已將 ${block.title.split('：')[0]} 全部標記為通過`);
+    }
+
+    function renderBlocks() {
+      const root = document.getElementById('blocksRoot');
+      root.innerHTML = '';
+
+      for (const block of BLOCKS) {
+        const card = document.createElement('section');
+        card.className = 'block-card';
+
+        const header = document.createElement('div');
+        header.className = 'block-header';
+        header.innerHTML = `<h2 class="block-title">${block.title}</h2>`;
+        const quickBtn = document.createElement('button');
+        quickBtn.className = 'btn-ghost';
+        quickBtn.textContent = '本區塊全數通過';
+        quickBtn.onclick = () => markBlockPass(block.id);
+        header.appendChild(quickBtn);
+        card.appendChild(header);
+
+        for (const it of block.items) {
+          const entry = state.items[it.id] || { status: 'pending', note: '' };
+          const row = document.createElement('div');
+          row.className = `item-row status-${entry.status}`;
+
+          row.innerHTML = `
+            <div class="item-top">
+              <div class="item-info">
+                <span class="item-id">${it.id}</span>
+                <span class="item-title">${it.title}</span>
+                <p class="item-desc">${it.desc}</p>
+              </div>
+              <div class="status-group">
+                <button type="button" class="status-btn ${entry.status === 'pass' ? 'active-pass' : ''}" data-s="pass">✅ 通過</button>
+                <button type="button" class="status-btn ${entry.status === 'fail' ? 'active-fail' : ''}" data-s="fail">❌ 異常</button>
+                <button type="button" class="status-btn ${entry.status === 'skip' ? 'active-skip' : ''}" data-s="skip">⏭️ 跳過</button>
+              </div>
+            </div>
+            <div class="note-wrap">
+              <input
+                type="text"
+                class="note-input ${entry.status === 'fail' ? 'fail-highlight' : ''}"
+                placeholder="${entry.status === 'fail' ? '請填寫錯誤訊息或異常現象（必填建議）...' : '備註（選填）...'}"
+                value="${(entry.note || '').replace(/"/g, '&quot;')}"
+              />
+            </div>
+          `;
+
+          row.querySelectorAll('.status-btn').forEach(btn => {
+            btn.addEventListener('click', () => setItemStatus(it.id, btn.dataset.s));
+          });
+          row.querySelector('.note-input').addEventListener('input', e => {
+            setItemNote(it.id, e.target.value);
+          });
+
+          card.appendChild(row);
+        }
+
+        root.appendChild(card);
+      }
+    }
+
+    function buildExportPayload() {
+      const all = getAllItemDefs();
+      const summary = { total: all.length, pass: 0, fail: 0, skip: 0, pending: 0 };
+      const results = all.map(it => {
+        const entry = state.items[it.id] || { status: 'pending', note: '' };
+        summary[entry.status] = (summary[entry.status] || 0) + 1;
+        return {
+          id: it.id,
+          block: it.blockTitle,
+          title: it.title,
+          status: entry.status,
+          note: (entry.note || '').trim()
+        };
+      });
+      return {
+        schema: 'hexajournal-phase5-checklist-v1',
+        exportedAt: new Date().toISOString(),
+        meta: state.meta,
+        summary,
+        results
+      };
+    }
+
+    function buildMarkdown() {
+      const payload = buildExportPayload();
+      const lines = [
+        '# HexaJournal Phase 5 實機驗收結果',
+        `- 匯出時間：${payload.exportedAt}`,
+        `- 手機型號：${payload.meta.device || '未填寫'}`,
+        `- Android 版本：${payload.meta.os || '未填寫'}`,
+        `- App 版本：${payload.meta.version || '未填寫'}`,
+        `- 測試帳號：${payload.meta.tester || '未填寫'}`,
+        `- 統計：通過 ${payload.summary.pass} / 異常 ${payload.summary.fail} / 跳過 ${payload.summary.skip} / 未測 ${payload.summary.pending}`,
+        ''
+      ];
+      if (payload.meta.summary) {
+        lines.push(`> 總體備註：${payload.meta.summary}`, '');
+      }
+      for (const block of BLOCKS) {
+        lines.push(`## ${block.title}`);
+        for (const it of block.items) {
+          const entry = state.items[it.id] || { status: 'pending', note: '' };
+          const mark =
+            entry.status === 'pass' ? '[x]' :
+            entry.status === 'fail' ? '[!]' :
+            entry.status === 'skip' ? '[-]' : '[ ]';
+          const noteSuffix = entry.note && entry.note.trim() ? ` — 備註：${entry.note.trim()}` : '';
+          lines.push(`- ${mark} **${it.id} ${it.title}**${noteSuffix}`);
+        }
+        lines.push('');
+      }
+      return lines.join('\n');
+    }
+
+    // Bind metadata inputs
+    const metaFields = [
+      ['metaDevice', 'device'],
+      ['metaOs', 'os'],
+      ['metaVersion', 'version'],
+      ['metaTester', 'tester'],
+      ['metaSummary', 'summary']
+    ];
+    for (const [elId, key] of metaFields) {
+      const el = document.getElementById(elId);
+      el.value = state.meta[key] || '';
+      el.addEventListener('input', e => {
+        state.meta[key] = e.target.value;
+        saveState();
+      });
+    }
+
+    document.getElementById('btnDownloadJson').addEventListener('click', () => {
+      const payload = buildExportPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'phase5_result.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已下載 phase5_result.json！存到 docs/ 或下載資料夾後即可通知我讀取');
+    });
+
+    document.getElementById('btnCopyMd').addEventListener('click', async () => {
+      const md = buildMarkdown();
+      try {
+        await navigator.clipboard.writeText(md);
+        showToast('已複製 Markdown 摘要到剪貼簿');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = md;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已複製 Markdown 摘要到剪貼簿');
+      }
+    });
+
+    document.getElementById('fileImport').addEventListener('change', async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data.meta) state.meta = { ...defaultState().meta, ...data.meta };
+        if (Array.isArray(data.results)) {
+          state.items = {};
+          for (const r of data.results) {
+            state.items[r.id] = { status: r.status || 'pending', note: r.note || '' };
+          }
+        }
+        saveState();
+        for (const [elId, key] of metaFields) {
+          document.getElementById(elId).value = state.meta[key] || '';
+        }
+        renderBlocks();
+        showToast('已成功匯入檢核紀錄');
+      } catch {
+        showToast('JSON 格式無法解析');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (!confirm('確定要清除所有已勾選與備註紀錄嗎？')) return;
+      state = defaultState();
+      saveState();
+      for (const [elId, key] of metaFields) {
+        document.getElementById(elId).value = state.meta[key] || '';
+      }
+      renderBlocks();
+      showToast('已重設檢核表');
+    });
+
+    renderBlocks();
+    updateStats();
+  </script>
+</body>
+</html>
